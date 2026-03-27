@@ -1,0 +1,288 @@
+#include <iostream>
+#include <string>
+#include <cstdlib>  // для очистки консоли
+
+using namespace std;
+
+// Цвета для текста (ANSI коды)
+// Это специальные команды, которые меняют цвет в консоли
+const string RESET = "\033[0m";      // Сброс цвета
+const string RED = "\033[31m";       // Красный
+const string GREEN = "\033[32m";     // Зеленый
+const string YELLOW = "\033[33m";    // Желтый
+const string BLUE = "\033[34m";      // Синий
+const string MAGENTA = "\033[35m";   // Фиолетовый
+const string CYAN = "\033[36m";      // Голубой
+
+// Функция для очистки консоли
+void clearConsole() {
+    system("clear");  // для Mac/Linux
+    // system("cls"); // для Windows (раскомментировать если нужно)
+}
+
+// Функция для отображения шапки
+void showHeader(string figureName) {
+    cout << CYAN << "[ + ] Фигура: \"" << figureName << "\"" << RESET << endl;
+    cout << "----------------------------------------" << endl;
+}
+
+// Функция для выбора цвета для каждой четверти
+string getColor(int quarter) {
+    if (quarter == 1) return RED;      // 1-я четверть - красная
+    if (quarter == 2) return GREEN;    // 2-я четверть - зеленая
+    if (quarter == 3) return YELLOW;   // 3-я четверть - желтая
+    if (quarter == 4) return BLUE;     // 4-я четверть - синяя
+    return RESET;
+}
+
+// Функция рисует заполненные цветные четверти
+void drawFilled(int size, char texture) {
+    int fullSize = size * 2;  // общий размер карты
+
+    // Проходим по всем строкам
+    for (int i = 0; i < fullSize; i++) {
+        // Проходим по всем столбцам
+        for (int j = 0; j < fullSize; j++) {
+
+            // Определяем в какой четверти находимся
+            int quarter;
+
+            if (i < size && j < size) {
+                quarter = 1;  // верхняя левая
+            }
+            else if (i < size && j >= size) {
+                quarter = 2;  // верхняя правая
+            }
+            else if (i >= size && j < size) {
+                quarter = 3;  // нижняя левая
+            }
+            else {
+                quarter = 4;  // нижняя правая
+            }
+
+            // Получаем цвет для этой четверти
+            string color = getColor(quarter);
+
+            // Выводим цветной символ
+            cout << color << " " << texture << " " << RESET;
+        }
+        cout << endl;  // переходим на новую строку
+    }
+}
+
+// Функция рисует пустые цветные четверти (только границы)
+void drawEmpty(int size, char texture) {
+    int fullSize = size * 2;
+
+    // Проходим по всем строкам
+    for (int i = 0; i < fullSize; i++) {
+        // Проходим по всем столбцам
+        for (int j = 0; j < fullSize; j++) {
+
+            // Определяем в какой четверти находимся
+            int quarter;
+
+            if (i < size && j < size) {
+                quarter = 1;  // верхняя левая
+            }
+            else if (i < size && j >= size) {
+                quarter = 2;  // верхняя правая
+            }
+            else if (i >= size && j < size) {
+                quarter = 3;  // нижняя левая
+            }
+            else {
+                quarter = 4;  // нижняя правая
+            }
+
+            // Проверяем, является ли клетка границей четверти
+            bool isBorder = false;
+
+            // Для каждой четверти свои границы
+            if (quarter == 1) {
+                // Границы верхней левой четверти
+                if (i == 0 || i == size - 1 || j == 0 || j == size - 1) {
+                    isBorder = true;
+                }
+            }
+            else if (quarter == 2) {
+                // Границы верхней правой четверти
+                if (i == 0 || i == size - 1 || j == size || j == fullSize - 1) {
+                    isBorder = true;
+                }
+            }
+            else if (quarter == 3) {
+                // Границы нижней левой четверти
+                if (i == size || i == fullSize - 1 || j == 0 || j == size - 1) {
+                    isBorder = true;
+                }
+            }
+            else if (quarter == 4) {
+                // Границы нижней правой четверти
+                if (i == size || i == fullSize - 1 || j == size || j == fullSize - 1) {
+                    isBorder = true;
+                }
+            }
+
+            // Получаем цвет для этой четверти
+            string color = getColor(quarter);
+
+            // Если клетка на границе - рисуем цветной символ
+            if (isBorder) {
+                cout << color << " " << texture << " " << RESET;
+            }
+            // Если внутри четверти - рисуем точку
+            else {
+                cout << " . ";
+            }
+        }
+        cout << endl;  // переходим на новую строку
+    }
+}
+
+int main() {
+    setlocale(0, "");
+    int choice;      // выбор фигуры
+    int type;        // тип (заполненный/пустой)
+    int size;        // размер
+    char texture;    // символ
+
+    // Приветствие
+    cout << "========================================" << endl;
+    cout << "   ПРОГРАММА \"ГЕОМЕТРИЧЕСКИЕ ФИГУРЫ\"   " << endl;
+    cout << "========================================" << endl;
+    cout << endl;
+
+    // Меню выбора
+    cout << "[ + ] Выберите фигуру:" << endl;
+    cout << "[ 11 ] Четверть квадрата" << endl;
+    cout << "[ 12 ] Четыре четверти (цветные)" << endl;
+    cout << "[ + ] Ваш выбор: ";
+    cin >> choice;
+
+    // Если выбрали "Четыре четверти"
+    if (choice == 12) {
+        clearConsole();
+        showHeader("Четыре четверти (цветные)");
+
+        // Выбор типа
+        cout << "[ 1 ] Заполненный" << endl;
+        cout << "[ 2 ] Пустой" << endl;
+        cout << endl;
+        cout << "[ + ] Выберите тип: ";
+        cin >> type;
+
+        if (type != 1 && type != 2) {
+            cout << "[ ! ] Ошибка: Неверный выбор типа!" << endl;
+            return 1;
+        }
+
+        clearConsole();
+        showHeader("Четыре четверти (цветные)");
+
+        // Запрос размера
+        cout << "[ + ] Размер: ";
+        cin >> size;
+
+        if (size <= 0) {
+            cout << "[ ! ] Ошибка: Размер должен быть положительным!" << endl;
+            return 1;
+        }
+
+        // Запрос текстуры
+        cout << "[ + ] Текстура: ";
+        cin >> texture;
+
+        clearConsole();
+        showHeader("Четыре четверти (цветные)");
+
+        // Вывод результата
+        cout << "[ + ] Результат:" << endl;
+        cout << endl;
+
+        // Рисуем выбранный тип
+        if (type == 1) {
+            drawFilled(size, texture);
+        }
+        else {
+            drawEmpty(size, texture);
+        }
+
+        // Пояснение цветов
+        cout << endl;
+        cout << RED << "■ Красный" << RESET << " - верхняя левая четверть" << endl;
+        cout << GREEN << "■ Зеленый" << RESET << " - верхняя правая четверть" << endl;
+        cout << YELLOW << "■ Желтый" << RESET << " - нижняя левая четверть" << endl;
+        cout << BLUE << "■ Синий" << RESET << " - нижняя правая четверть" << endl;
+
+    }
+    else if (choice == 11) {
+        clearConsole();
+        showHeader("Четверть квадрата");
+
+        // Выбор типа
+        cout << "[ 1 ] Заполненный" << endl;
+        cout << "[ 2 ] Пустой" << endl;
+        cout << endl;
+        cout << "[ + ] Выберите тип: ";
+        cin >> type;
+
+        if (type != 1 && type != 2) {
+            cout << "[ ! ] Ошибка: Неверный выбор типа!" << endl;
+            return 1;
+        }
+
+        clearConsole();
+        showHeader("Четверть квадрата");
+
+        // Запрос размера
+        cout << "[ + ] Размер: ";
+        cin >> size;
+
+        if (size <= 0) {
+            cout << "[ ! ] Ошибка: Размер должен быть положительным!" << endl;
+            return 1;
+        }
+
+        // Запрос текстуры
+        cout << "[ + ] Текстура: ";
+        cin >> texture;
+
+        clearConsole();
+        showHeader("Четверть квадрата");
+
+        // Вывод результата
+        cout << "[ + ] Результат:" << endl;
+        cout << endl;
+
+        // Рисуем четверть квадрата (без цветов)
+        int mapSize = size * 2;
+        for (int i = 0; i < mapSize; i++) {
+            for (int j = 0; j < mapSize; j++) {
+                if (i >= size && j >= size) {
+                    if (type == 1) {
+                        cout << " " << texture << " ";
+                    }
+                    else {
+                        if (i == size || i == mapSize - 1 || j == size || j == mapSize - 1) {
+                            cout << " " << texture << " ";
+                        }
+                        else {
+                            cout << " . ";
+                        }
+                    }
+                }
+                else {
+                    cout << " . ";
+                }
+            }
+            cout << endl;
+        }
+    }
+    else {
+        cout << "[ ! ] Ошибка: Фигура не найдена!" << endl;
+        return 1;
+    }
+
+    return 0;
+}
